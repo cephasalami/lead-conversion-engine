@@ -1,0 +1,52 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum LeadStatus {
+  PENDING
+  ACTIVE_CHAT
+  CONVERTED
+  PAUSED
+  HANDOFF
+}
+
+enum Role {
+  USER
+  MODEL
+  SYSTEM
+}
+
+model Lead {
+  id                String     @id @default(uuid())
+  name              String
+  phone_number      String     @unique
+  age               String?
+  occupation_status String?    // "student" or "working"
+  current_situation String?    // What's your current situation honestly?
+  interest          String?    // What interests you most?
+  urgency           String?    // How soon are you looking to start?
+  permission        String?    // Can I reach out personally?
+  level             String?    // e.g. 300-level, 500-level
+
+  status            LeadStatus @default(PENDING)
+  scheduled_time    DateTime
+  last_followup_at  DateTime?  // When the last follow-up was sent
+  followup_count    Int        @default(0) // How many follow-ups have been sent
+  handoff_reason    String?    // Why handoff was requested
+  created_at        DateTime   @default(now())
+  messages          Message[]
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  lead_id    String
+  lead       Lead     @relation(fields: [lead_id], references: [id])
+  role       Role
+  content    String
+  timestamp  DateTime @default(now())
+}
